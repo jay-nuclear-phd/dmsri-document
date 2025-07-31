@@ -1,0 +1,21 @@
+body {
+    padding-top: 70px; /* Space for fixed navbar */
+    padding-bottom: 150px; /* Space for fixed footer, further increased for more room */
+}
+
+.navbar {
+    background-color: #BF5700; /* UT Austin Burnt Orange */
+}
+
+.navbar-brand {
+    color: #FFFFFF !important; /* White text for brand */
+}
+
+.footer {
+    background-color: #BF5700; /* UT Austin Burnt Orange */
+    color: #FFFFFF;
+    padding: 20px 0;
+    position: fixed;
+    bottom: 0;
+    width: 100%;
+}

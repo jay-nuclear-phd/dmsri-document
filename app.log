@@ -1,0 +1,106 @@
+nohup: ignoring input
+ * Serving Flask app 'app'
+ * Debug mode: on
+[31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://172.31.32.6:5000
+[33mPress CTRL+C to quit[0m
+ * Restarting with stat
+ * Debugger is active!
+ * Debugger PIN: 931-986-198
+97.155.75.52 - - [31/Jul/2025 05:52:06] "GET / HTTP/1.1" 200 -
+97.155.75.52 - - [31/Jul/2025 05:52:06] "[36mGET /static/style.css HTTP/1.1[0m" 304 -
+64.62.197.2 - - [31/Jul/2025 06:28:31] "GET / HTTP/1.1" 200 -
+64.62.197.3 - - [31/Jul/2025 06:28:50] "[33mGET /favicon.ico HTTP/1.1[0m" 404 -
+97.155.75.52 - - [31/Jul/2025 11:15:55] "GET /add HTTP/1.1" 200 -
+97.155.75.52 - - [31/Jul/2025 11:15:55] "[36mGET /static/style.css HTTP/1.1[0m" 304 -
+97.155.75.52 - - [31/Jul/2025 11:19:17] "GET / HTTP/1.1" 200 -
+97.155.75.52 - - [31/Jul/2025 11:19:17] "GET /static/University_of_Texas_at_Austin_seal.svg.png HTTP/1.1" 200 -
+97.155.75.52 - - [31/Jul/2025 11:19:17] "[36mGET /static/style.css HTTP/1.1[0m" 304 -
+97.155.75.52 - - [31/Jul/2025 11:21:33] "GET / HTTP/1.1" 200 -
+97.155.75.52 - - [31/Jul/2025 11:21:33] "[36mGET /static/style.css HTTP/1.1[0m" 304 -
+97.155.75.52 - - [31/Jul/2025 11:21:33] "[36mGET /static/University_of_Texas_at_Austin_seal.svg.png HTTP/1.1[0m" 304 -
+97.155.75.52 - - [31/Jul/2025 11:21:59] "GET /add HTTP/1.1" 200 -
+97.155.75.52 - - [31/Jul/2025 11:21:59] "[36mGET /static/style.css HTTP/1.1[0m" 304 -
+97.155.75.52 - - [31/Jul/2025 11:21:59] "[36mGET /static/University_of_Texas_at_Austin_seal.svg.png HTTP/1.1[0m" 304 -
+143.198.148.233 - - [31/Jul/2025 11:23:38] "GET / HTTP/1.1" 200 -
+143.198.148.233 - - [31/Jul/2025 11:23:38] "[33mGET /favicon.ico HTTP/1.1[0m" 404 -
+97.155.75.52 - - [31/Jul/2025 11:26:03] "[32mPOST /add HTTP/1.1[0m" 302 -
+97.155.75.52 - - [31/Jul/2025 11:26:03] "GET / HTTP/1.1" 200 -
+97.155.75.52 - - [31/Jul/2025 11:26:04] "[36mGET /static/style.css HTTP/1.1[0m" 304 -
+97.155.75.52 - - [31/Jul/2025 11:26:04] "[36mGET /static/University_of_Texas_at_Austin_seal.svg.png HTTP/1.1[0m" 304 -
+97.155.75.52 - - [31/Jul/2025 11:26:11] "GET /add HTTP/1.1" 200 -
+97.155.75.52 - - [31/Jul/2025 11:26:11] "[36mGET /static/style.css HTTP/1.1[0m" 304 -
+97.155.75.52 - - [31/Jul/2025 11:26:11] "[36mGET /static/University_of_Texas_at_Austin_seal.svg.png HTTP/1.1[0m" 304 -
+97.155.75.52 - - [31/Jul/2025 11:26:55] "[32mPOST /add HTTP/1.1[0m" 302 -
+97.155.75.52 - - [31/Jul/2025 11:26:55] "GET / HTTP/1.1" 200 -
+97.155.75.52 - - [31/Jul/2025 11:26:56] "[36mGET /static/style.css HTTP/1.1[0m" 304 -
+97.155.75.52 - - [31/Jul/2025 11:26:56] "[36mGET /static/University_of_Texas_at_Austin_seal.svg.png HTTP/1.1[0m" 304 -
+97.155.75.52 - - [31/Jul/2025 11:27:20] "GET /add HTTP/1.1" 200 -
+97.155.75.52 - - [31/Jul/2025 11:27:20] "[36mGET /static/style.css HTTP/1.1[0m" 304 -
+97.155.75.52 - - [31/Jul/2025 11:27:20] "[36mGET /static/University_of_Texas_at_Austin_seal.svg.png HTTP/1.1[0m" 304 -
+97.155.75.52 - - [31/Jul/2025 11:28:25] "[32mPOST /add HTTP/1.1[0m" 302 -
+97.155.75.52 - - [31/Jul/2025 11:28:25] "GET / HTTP/1.1" 200 -
+97.155.75.52 - - [31/Jul/2025 11:28:25] "[36mGET /static/style.css HTTP/1.1[0m" 304 -
+97.155.75.52 - - [31/Jul/2025 11:28:25] "[36mGET /static/University_of_Texas_at_Austin_seal.svg.png HTTP/1.1[0m" 304 -
+ * Detected change in '/home/ubuntu/dmsri-document/app.py', reloading
+ * Restarting with stat
+ * Debugger is active!
+ * Debugger PIN: 931-986-198
+97.155.75.52 - - [31/Jul/2025 11:29:43] "GET /edit/9 HTTP/1.1" 200 -
+97.155.75.52 - - [31/Jul/2025 11:29:44] "[36mGET /static/style.css HTTP/1.1[0m" 304 -
+97.155.75.52 - - [31/Jul/2025 11:29:44] "[36mGET /static/University_of_Texas_at_Austin_seal.svg.png HTTP/1.1[0m" 304 -
+97.155.75.52 - - [31/Jul/2025 11:29:52] "[32mPOST /edit/9 HTTP/1.1[0m" 302 -
+97.155.75.52 - - [31/Jul/2025 11:29:52] "GET / HTTP/1.1" 200 -
+97.155.75.52 - - [31/Jul/2025 11:29:52] "[36mGET /static/style.css HTTP/1.1[0m" 304 -
+97.155.75.52 - - [31/Jul/2025 11:29:52] "[36mGET /static/University_of_Texas_at_Austin_seal.svg.png HTTP/1.1[0m" 304 -
+97.155.75.52 - - [31/Jul/2025 11:30:39] "GET /add HTTP/1.1" 200 -
+97.155.75.52 - - [31/Jul/2025 11:30:39] "[36mGET /static/style.css HTTP/1.1[0m" 304 -
+97.155.75.52 - - [31/Jul/2025 11:30:39] "[36mGET /static/University_of_Texas_at_Austin_seal.svg.png HTTP/1.1[0m" 304 -
+97.155.75.52 - - [31/Jul/2025 11:32:58] "[32mPOST /add HTTP/1.1[0m" 302 -
+97.155.75.52 - - [31/Jul/2025 11:32:58] "GET / HTTP/1.1" 200 -
+97.155.75.52 - - [31/Jul/2025 11:32:59] "[36mGET /static/style.css HTTP/1.1[0m" 304 -
+97.155.75.52 - - [31/Jul/2025 11:32:59] "[36mGET /static/University_of_Texas_at_Austin_seal.svg.png HTTP/1.1[0m" 304 -
+97.155.75.52 - - [31/Jul/2025 11:33:12] "GET /add HTTP/1.1" 200 -
+97.155.75.52 - - [31/Jul/2025 11:33:12] "[36mGET /static/style.css HTTP/1.1[0m" 304 -
+97.155.75.52 - - [31/Jul/2025 11:33:12] "[36mGET /static/University_of_Texas_at_Austin_seal.svg.png HTTP/1.1[0m" 304 -
+97.155.75.52 - - [31/Jul/2025 11:34:10] "[32mPOST /add HTTP/1.1[0m" 302 -
+97.155.75.52 - - [31/Jul/2025 11:34:10] "GET / HTTP/1.1" 200 -
+97.155.75.52 - - [31/Jul/2025 11:34:11] "[36mGET /static/style.css HTTP/1.1[0m" 304 -
+97.155.75.52 - - [31/Jul/2025 11:34:11] "[36mGET /static/University_of_Texas_at_Austin_seal.svg.png HTTP/1.1[0m" 304 -
+97.155.75.52 - - [31/Jul/2025 11:35:03] "GET /add HTTP/1.1" 200 -
+97.155.75.52 - - [31/Jul/2025 11:35:03] "[36mGET /static/style.css HTTP/1.1[0m" 304 -
+97.155.75.52 - - [31/Jul/2025 11:35:03] "[36mGET /static/University_of_Texas_at_Austin_seal.svg.png HTTP/1.1[0m" 304 -
+97.155.75.52 - - [31/Jul/2025 11:36:11] "[32mPOST /add HTTP/1.1[0m" 302 -
+97.155.75.52 - - [31/Jul/2025 11:36:11] "GET / HTTP/1.1" 200 -
+97.155.75.52 - - [31/Jul/2025 11:36:11] "[36mGET /static/style.css HTTP/1.1[0m" 304 -
+97.155.75.52 - - [31/Jul/2025 11:36:11] "[36mGET /static/University_of_Texas_at_Austin_seal.svg.png HTTP/1.1[0m" 304 -
+97.155.75.52 - - [31/Jul/2025 11:36:26] "GET /add HTTP/1.1" 200 -
+97.155.75.52 - - [31/Jul/2025 11:36:26] "[36mGET /static/style.css HTTP/1.1[0m" 304 -
+97.155.75.52 - - [31/Jul/2025 11:36:26] "[36mGET /static/University_of_Texas_at_Austin_seal.svg.png HTTP/1.1[0m" 304 -
+97.155.75.52 - - [31/Jul/2025 11:38:16] "[32mPOST /add HTTP/1.1[0m" 302 -
+97.155.75.52 - - [31/Jul/2025 11:38:16] "GET / HTTP/1.1" 200 -
+97.155.75.52 - - [31/Jul/2025 11:38:17] "[36mGET /static/style.css HTTP/1.1[0m" 304 -
+97.155.75.52 - - [31/Jul/2025 11:38:17] "[36mGET /static/University_of_Texas_at_Austin_seal.svg.png HTTP/1.1[0m" 304 -
+97.155.75.52 - - [31/Jul/2025 11:38:36] "GET /add HTTP/1.1" 200 -
+97.155.75.52 - - [31/Jul/2025 11:38:36] "[36mGET /static/style.css HTTP/1.1[0m" 304 -
+97.155.75.52 - - [31/Jul/2025 11:38:36] "[36mGET /static/University_of_Texas_at_Austin_seal.svg.png HTTP/1.1[0m" 304 -
+ * Detected change in '/home/ubuntu/dmsri-document/app.py', reloading
+ * Restarting with stat
+ * Debugger is active!
+ * Debugger PIN: 931-986-198
+97.155.75.52 - - [31/Jul/2025 11:43:36] "GET / HTTP/1.1" 200 -
+97.155.75.52 - - [31/Jul/2025 11:43:36] "[36mGET /static/style.css HTTP/1.1[0m" 304 -
+97.155.75.52 - - [31/Jul/2025 11:43:36] "[36mGET /static/University_of_Texas_at_Austin_seal.svg.png HTTP/1.1[0m" 304 -
+97.155.75.52 - - [31/Jul/2025 11:43:40] "GET /download_table HTTP/1.1" 200 -
+97.155.75.52 - - [31/Jul/2025 11:44:36] "GET /?query=&year=TBD&type=&status=&venue=&author= HTTP/1.1" 200 -
+97.155.75.52 - - [31/Jul/2025 11:44:37] "[36mGET /static/style.css HTTP/1.1[0m" 304 -
+97.155.75.52 - - [31/Jul/2025 11:44:37] "[36mGET /static/University_of_Texas_at_Austin_seal.svg.png HTTP/1.1[0m" 304 -
+97.155.75.52 - - [31/Jul/2025 11:44:39] "GET /download_table?query=&year=TBD&type=&status=&venue=&author= HTTP/1.1" 200 -
+97.155.75.52 - - [31/Jul/2025 11:45:29] "GET / HTTP/1.1" 200 -
+97.155.75.52 - - [31/Jul/2025 11:45:29] "[36mGET /static/style.css HTTP/1.1[0m" 304 -
+97.155.75.52 - - [31/Jul/2025 11:45:29] "[36mGET /static/University_of_Texas_at_Austin_seal.svg.png HTTP/1.1[0m" 304 -
+97.155.75.52 - - [31/Jul/2025 11:50:20] "GET /add HTTP/1.1" 200 -
+97.155.75.52 - - [31/Jul/2025 11:50:20] "[36mGET /static/style.css HTTP/1.1[0m" 304 -
+97.155.75.52 - - [31/Jul/2025 11:50:20] "[36mGET /static/University_of_Texas_at_Austin_seal.svg.png HTTP/1.1[0m" 304 -

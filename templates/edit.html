@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Document{% endblock %}
+
+{% block content %}
+    <h1 class="mt-5">Edit Document</h1>
+    <form method="post" enctype="multipart/form-data">
+        <div class="form-group">
+            <label>Title</label>
+            <input type="text" name="title" class="form-control" value="{{ doc.title }}" required>
+        </div>
+        <div class="form-group">
+                <label>Venue</label>
+                <input type="text" name="venue" list="venues" class="form-control" value="{{ doc.venue }}" required>
+                <datalist id="venues">
+                    {% for venue in venues %}
+                        <option value="{{ venue }}">
+                    {% endfor %}
+                </datalist>
+            </div>
+        <div class="form-group">
+                <label>Author(s)/Presenter</label>
+            <input type="text" name="author" list="authors" class="form-control" value="{{ doc.author }}" required>
+            <datalist id="authors">
+                {% for author in authors %}
+                    <option value="{{ author }}">
+                {% endfor %}
+            </datalist>
+            <small class="form-text text-muted">Use commas (,) to separate multiple authors.</small>
+        </div>
+        <div class="form-group">
+            <label>Keyword(s)</label>
+            <input type="text" name="keywords" list="keywords" class="form-control" value="{{ doc.keywords }}">
+            <datalist id="keywords">
+                {% for keyword in keywords %}
+                    <option value="{{ keyword }}">
+                {% endfor %}
+            </datalist>
+            <small class="form-text text-muted">Use commas (,) to separate multiple keywords.</small>
+        </div>
+        <div class="form-group">
+            <label>Status</label>
+            <input type="text" name="status" list="statuses" class="form-control" value="{{ doc.status }}">
+            <datalist id="statuses">
+                {% for status in statuses %}
+                    <option value="{{ status }}">
+                {% endfor %}
+            </datalist>
+        </div>
+        <div class="form-group">
+                <label>Year/Month</label>
+            <input type="text" name="date" class="form-control flatpickr" value="{{ doc.date }}">
+        </div>
+        <div class="form-group">
+            <label>Type</label>
+            <select name="type" class="form-control">
+                <option value="presentation" {% if doc.type == 'presentation' %}selected{% endif %}>Presentation</option>
+                <option value="journal paper" {% if doc.type == 'journal paper' %}selected{% endif %}>Journal Paper</option>
+                <option value="conference proceeding" {% if doc.type == 'conference proceeding' %}selected{% endif %}>Conference Proceeding</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>File</label>
+            <input type="file" name="file" class="form-control-file">
+            {% if doc.filename %}<small>Current file: {{ doc.filename }}</small>{% endif %}
+        </div>
+        <div class="form-group">
+            <label>BibTeX</label>
+            <input type="file" name="bibtex" class="form-control-file">
+            {% if doc.bibtex_filename %}<small>Current file: {{ doc.bibtex_filename }}</small>{% endif %}
+        </div>
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+    </form>
+{% endblock %}

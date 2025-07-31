@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block title %}Instruction{% endblock %}
+
+{% block content %}
+    <h1 class="mt-5">Instruction</h1>
+    <div id="instruction-accordion">
+        <div class="card">
+            <div class="card-header" id="headingOne">
+                <h5 class="mb-0">
+                    <button class="btn btn-link" data-toggle="collapse" data-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
+                        How to Use This Site
+                    </button>
+                </h5>
+            </div>
+
+            <div id="collapseOne" class="collapse" aria-labelledby="headingOne" data-parent="#instruction-accordion">
+                <div class="card-body">
+                    <p>This website helps you manage your research documents.</p>
+                    <h5>Adding a Document</h5>
+                    <p>Click the "Add Document" button. You will be taken to a form where you can enter the document's title, authors, keywords, and other relevant information. You can also upload the document file and a BibTeX file.</p>
+                    <h5>Filtering and Ordering</h5>
+                    <p>The main page displays a list of all your documents. You can use the filter controls to narrow down the list based on keywords, year, document type, status, venue, or author. You can also click on the column headers (Title, Venue, Author, etc.) to sort the documents in ascending or descending order.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <h2 class="mt-5">Documents</h2>
+    <a href="/add" class="btn btn-primary mb-3">Add Document</a>
+    <a href="{{ url_for('download_table', **request.args) }}" class="btn btn-info mb-3">Download Table</a>
+    <a href="/download_proceedings" class="btn btn-success mb-3">Download Proceedings</a>
+    <form class="mb-4">
+        <div class="form-row">
+            <div class="form-group col-md-4">
+                <input type="text" name="query" class="form-control" placeholder="Search by Title/Keyword(s)" value="{{ request.args.get('query', '') }}">
+            </div>
+            <div class="form-group col-md-2">
+                <input type="text" name="year" class="form-control" placeholder="Year (e.g., 2023)" value="{{ request.args.get('year', '') }}">
+            </div>
+            <div class="form-group col-md-2">
+                <select name="type" class="form-control">
+                    <option value="">All Types</option>
+                    <option value="presentation" {% if request.args.get('type') == 'presentation' %}selected{% endif %}>Presentation</option>
+                    <option value="journal paper" {% if request.args.get('type') == 'journal paper' %}selected{% endif %}>Journal Paper</option>
+                    <option value="conference proceeding" {% if request.args.get('type') == 'conference proceeding' %}selected{% endif %}>Conference Proceeding</option>
+                </select>
+            </div>
+            <div class="form-group col-md-2">
+                <select name="status" class="form-control">
+                    <option value="">All Statuses</option>
+                    {% for status in statuses %}
+                        <option value="{{ status }}" {% if request.args.get('status') == status %}selected{% endif %}>{{ status }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+        <div class="form-row mt-2">
+            <div class="form-group col-md-5">
+                <input type="text" name="venue" class="form-control" placeholder="Search by Venue" value="{{ request.args.get('venue', '') }}">
+            </div>
+            <div class="form-group col-md-5">
+                <input type="text" name="author" class="form-control" placeholder="Search by Author(s)/Presenter" value="{{ request.args.get('author', '') }}">
+            </div>
+            <div class="form-group col-md-1">
+                <button type="submit" class="btn btn-primary btn-block">Filter</button>
+            </div>
+            <div class="form-group col-md-1">
+                <a href="/" class="btn btn-secondary btn-block">Reset</a>
+            </div>
+        </div>
+    </form>
+    <table class="table">
+        <thead>
+            <tr>
+                <th><a href="{{ url_for('index', sort_by='title', sort_order='asc' if sort_by != 'title' or sort_order == 'desc' else 'desc', query=request.args.get('query', ''), type=request.args.get('type', ''), year=request.args.get('year', ''), status=request.args.get('status', ''), venue=request.args.get('venue', ''), author=request.args.get('author', '')) }}">Title {% if sort_by == 'title' %}{% if sort_order == 'asc' %}▲{% else %}▼{% endif %}{% endif %}</a></th>
+                <th><a href="{{ url_for('index', sort_by='venue', sort_order='asc' if sort_by != 'venue' or sort_order == 'desc' else 'desc', query=request.args.get('query', ''), type=request.args.get('type', ''), year=request.args.get('year', ''), status=request.args.get('status', ''), venue=request.args.get('venue', ''), author=request.args.get('author', '')) }}">Venue {% if sort_by == 'venue' %}{% if sort_order == 'asc' %}▲{% else %}▼{% endif %}{% endif %}</a></th>
+                <th><a href="{{ url_for('index', sort_by='author', sort_order='asc' if sort_by != 'author' or sort_order == 'desc' else 'desc', query=request.args.get('query', ''), type=request.args.get('type', ''), year=request.args.get('year', ''), status=request.args.get('status', ''), venue=request.args.get('venue', ''), author=request.args.get('author', '')) }}">Author(s)/Presenter {% if sort_by == 'author' %}{% if sort_order == 'asc' %}▲{% else %}▼{% endif %}{% endif %}</a></th>
+                <th><a href="{{ url_for('index', sort_by='keywords', sort_order='asc' if sort_by != 'keywords' or sort_order == 'desc' else 'desc', query=request.args.get('query', ''), type=request.args.get('type', ''), year=request.args.get('year', ''), status=request.args.get('status', ''), venue=request.args.get('venue', ''), author=request.args.get('author', '')) }}">Keyword(s) {% if sort_by == 'keywords' %}{% if sort_order == 'asc' %}▲{% else %}▼{% endif %}{% endif %}</a></th>
+                <th><a href="{{ url_for('index', sort_by='status', sort_order='asc' if sort_by != 'status' or sort_order == 'desc' else 'desc', query=request.args.get('query', ''), type=request.args.get('type', ''), year=request.args.get('year', ''), status=request.args.get('status', ''), venue=request.args.get('venue', ''), author=request.args.get('author', '')) }}">Status {% if sort_by == 'status' %}{% if sort_order == 'asc' %}▲{% else %}▼{% endif %}{% endif %}</a></th>
+                <th><a href="{{ url_for('index', sort_by='date', sort_order='asc' if sort_by != 'date' or sort_order == 'desc' else 'desc', query=request.args.get('query', ''), type=request.args.get('type', ''), year=request.args.get('year', ''), status=request.args.get('status', ''), venue=request.args.get('venue', ''), author=request.args.get('author', '')) }}">Year/Month {% if sort_by == 'date' %}{% if sort_order == 'asc' %}▲{% else %}▼{% endif %}{% endif %}</a></th>
+                <th><a href="{{ url_for('index', sort_by='type', sort_order='asc' if sort_by != 'type' or sort_order == 'desc' else 'desc', query=request.args.get('query', ''), type=request.args.get('type', ''), year=request.args.get('year', ''), status=request.args.get('status', ''), venue=request.args.get('venue', ''), author=request.args.get('author', '')) }}">Type {% if sort_by == 'type' %}{% if sort_order == 'asc' %}▲{% else %}▼{% endif %}{% endif %}</a></th>
+                <th>Downloads</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for doc in documents %}
+            <tr>
+                <td>{{ doc.title }}</td>
+                <td>{{ doc.venue }}</td>
+                <td>{{ doc.author }}</td>
+                <td>{{ doc.keywords }}</td>
+                <td>{{ doc.status }}</td>
+                <td>{{ doc.date }}</td>
+                <td>{{ doc.type }}</td>
+                <td>
+                    {% if doc.filename %}
+                        <a href="/download/{{ doc.filename }}" class="btn btn-sm btn-info">File</a>
+                    {% endif %}
+                    {% if doc.bibtex_filename %}
+                        <a href="/download_bibtex/{{ doc.bibtex_filename }}" class="btn btn-sm btn-secondary">BibTeX</a>
+                    {% endif %}
+                </td>
+                <td>
+                    <a href="/edit/{{ doc.id }}" class="btn btn-sm btn-warning">Edit</a>
+                    <a href="/delete/{{ doc.id }}" class="btn btn-sm btn-danger">Delete</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% endblock %}
