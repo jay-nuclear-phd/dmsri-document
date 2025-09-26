@@ -44,7 +44,7 @@ def get_unique_items(data, key):
 def get_filtered_documents(args):
     documents = read_data()
     query = args.get('query', '').lower()
-    type_filter = args.get('type')
+    doc_type_filter = args.get('doc_type_filter', 'journal_conference') # Default to journal_conference
     year_filter = args.get('year')
     status_filter = args.get('status')
     venue_filter = args.get('venue', '').lower()
@@ -56,8 +56,11 @@ def get_filtered_documents(args):
     if query:
         documents = [doc for doc in documents if query in doc['title'].lower() or query in doc.get('keywords', '').lower()]
 
-    if type_filter:
-        documents = [doc for doc in documents if doc['type'] == type_filter]
+    if doc_type_filter:
+        if doc_type_filter == 'journal_conference':
+            documents = [doc for doc in documents if doc.get('type') in ['journal paper', 'conference proceeding']]
+        elif doc_type_filter == 'presentation':
+            documents = [doc for doc in documents if doc.get('type') in ['presentation', 'poster']]
     
     if year_filter:
         documents = [doc for doc in documents if doc.get('date', '').startswith(year_filter)]
@@ -71,21 +74,47 @@ def get_filtered_documents(args):
     if author_filter:
         documents = [doc for doc in documents if any(author_filter in author.strip().lower() for author in doc.get('author', '').split(','))]
 
+    type_filter = args.get('type')
+    if type_filter:
+        documents = [doc for doc in documents if doc.get('type') == type_filter]
+
     # Sorting logic
     if sort_by:
         documents.sort(key=lambda x: x.get(sort_by, '').lower(), reverse=(sort_order == 'desc'))
     
     return documents
 
+def get_unique_years(data):
+    years = set()
+    for doc in data:
+        if 'date' in doc and doc['date']:
+            year = doc['date'].split('/')[0] # Extract year from YYYY/MM or YYYY
+            if year.isdigit(): # Ensure it's a valid year
+                years.add(year)
+    return sorted(list(years), reverse=True)
+
 @app.route('/')
 def index():
     documents = get_filtered_documents(request.args)
     
-    venues = get_unique_items(read_data(), 'venue')
-    statuses = get_unique_items(read_data(), 'status')
-    authors = get_split_items(read_data(), 'author')
+    # Get the selected document type
+    doc_type_filter = request.args.get('doc_type_filter', 'journal_conference')
 
-    return render_template('index.html', documents=documents, venues=venues, statuses=statuses, authors=authors, sort_by=request.args.get('sort_by', 'title'), sort_order=request.args.get('sort_order', 'asc'))
+    # Filter documents based on the selected doc_type_filter for dropdowns
+    if doc_type_filter == 'journal_conference':
+        dropdown_docs = [doc for doc in read_data() if doc.get('type') in ['journal paper', 'conference proceeding']]
+    elif doc_type_filter == 'presentation':
+        dropdown_docs = [doc for doc in read_data() if doc.get('type') in ['presentation', 'poster']]
+    else:
+        dropdown_docs = read_data()
+
+    venues = get_unique_items(dropdown_docs, 'venue')
+    statuses = get_unique_items(read_data(), 'status') # Statuses can be from all documents
+    authors = get_split_items(dropdown_docs, 'author')
+    years = get_unique_years(read_data()) # Get all unique years
+    types = get_unique_items(dropdown_docs, 'type') # Get types based on selected doc_type_filter
+
+    return render_template('index.html', documents=documents, venues=venues, statuses=statuses, authors=authors, years=years, types=types, sort_by=request.args.get('sort_by', 'title'), sort_order=request.args.get('sort_order', 'asc'), selected_doc_type=doc_type_filter)
 
 @app.route('/download_table')
 def download_table():
@@ -232,37 +261,78 @@ def download(filename):
 def download_bibtex(filename):
     return send_from_directory(app.config['UPLOAD_FOLDER'], filename, as_attachment=True)
 
+def _format_documents_by_year(documents):
+    # Sort by date in descending order
+    def sort_key_date(doc):
+        date_str = doc.get('date', '')
+        try:
+            return datetime.strptime(date_str, '%Y/%m')
+        except ValueError:
+            try:
+                return datetime.strptime(date_str, '%Y')
+            except ValueError:
+                return datetime(datetime.min.year, 1, 1)
+
+    documents.sort(key=sort_key_date, reverse=True)
+
+    grouped_by_year = {}
+    for doc in documents:
+        year = doc.get('date', '').split('/')[0] # Extract year
+        if year not in grouped_by_year:
+            grouped_by_year[year] = []
+        grouped_by_year[year].append(doc)
+
+    output_lines = []
+    # Sort years in descending order
+    sorted_years = sorted(grouped_by_year.keys(), reverse=True)
+
+    for year in sorted_years:
+        output_lines.append(f"{year}") # Add year header
+        for doc in grouped_by_year[year]:
+            author = doc.get('author', '')
+            title = f'"{doc.get("title", "")}"'
+            venue = doc.get('venue', '')
+
+            date_str = doc.get('date', '')
+            formatted_date = ''
+            if date_str:
+                try:
+                    dt_object = datetime.strptime(date_str, '%Y/%m')
+                    formatted_date = dt_object.strftime('%b %Y') # e.g., Mar 2025 (no comma)
+                except ValueError:
+                    try:
+                        dt_object = datetime.strptime(date_str, '%Y')
+                        formatted_date = dt_object.strftime('%Y') # e.g., 2025
+                    except ValueError:
+                        formatted_date = date_str # Fallback
+
+            output_lines.append(f"{author}, {title}, {venue}, {formatted_date}")
+        output_lines.append("") # Add line break after each year group
+
+    return "\n".join(output_lines)
+
 @app.route('/download_proceedings')
 def download_proceedings():
     documents = read_data()
     proceedings = [doc for doc in documents if doc.get('type') == 'conference proceeding']
-    
-    # Sort by date in descending order
-    proceedings.sort(key=lambda x: datetime.strptime(x.get('date', '0000/00'), '%Y/%m'), reverse=True)
-
-    output = []
-    for doc in proceedings:
-        author = doc.get('author', '')
-        title = f'"{doc.get('title', '')}"'
-        venue = doc.get('venue', '')
-        
-        date_str = doc.get('date', '')
-        formatted_date = ''
-        if date_str:
-            try:
-                dt_object = datetime.strptime(date_str, '%Y/%m')
-                formatted_date = dt_object.strftime('%b, %Y') # e.g., Mar, 2025
-            except ValueError:
-                formatted_date = date_str # Fallback if date format is unexpected
-
-        output.append(f"{author}, {title}, {venue}, {formatted_date}")
-    
-    response_content = "\n".join(output)
+    response_content = _format_documents_by_year(proceedings)
     return Response(
         response_content,
         mimetype="text/plain",
         headers={"Content-disposition": "attachment; filename=proceedings.txt"}
     )
 
+@app.route('/download_papers')
+def download_papers():
+    documents = read_data()
+    papers = [doc for doc in documents if doc.get('type') == 'journal paper']
+    response_content = _format_documents_by_year(papers)
+    return Response(
+        response_content,
+        mimetype="text/plain",
+        headers={"Content-disposition": "attachment; filename=papers.txt"}
+    )
+
 if __name__ == '__main__':
-    app.run(debug=True, host='0.0.0.0')
+    app.run(debug=True, host='0.0.0.0', port=5050)
+
