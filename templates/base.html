@@ -6,7 +6,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
-<body>
+<body class="d-flex flex-column min-vh-100">
     <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
         <a class="navbar-brand" href="/">
             <img src="{{ url_for('static', filename='University_of_Texas_at_Austin_seal.svg.png') }}" alt="UT Austin Logo" height="30" class="d-inline-block align-top mr-2">
@@ -14,14 +14,14 @@
         </a>
     </nav>
 
-    <div class="container">
+    <div class="container flex-grow-1">
         {% block content %}
         {% endblock %}
     </div>
 
-    <footer class="footer fixed-bottom">
-        <div class="container text-center">
-            <p>&copy; 2025 University of Texas at Austin. All rights reserved.</p>
+    <footer class="footer mt-auto py-3">
+        <div class="text-center">
+            <p>&copy; 2025 University of Texas at Austin, Molten Salt Reactor Digital Twin Initiative. All rights reserved.</p>
         </div>
     </footer>
 
@@ -30,12 +30,76 @@
     <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
     <script>
-        flatpickr(".flatpickr", {
-            dateFormat: "Y/m",
-            altInput: true,
-            altFormat: "Y/m",
-            allowInput: true
+        $(document).ready(function() {
+            flatpickr(".flatpickr", {
+                dateFormat: "Y/m",
+                altInput: true,
+                altFormat: "Y/m",
+                allowInput: true
+            });
+
+            // Password Modal Logic
+            let currentActionUrl = '';
+            let currentDocId = null;
+            let currentForm = null;
+
+            window.promptForPassword = function(actionUrl, docId = null, form = null) {
+                currentActionUrl = actionUrl;
+                currentDocId = docId;
+                currentForm = form;
+                $('#passwordModal').modal('show');
+                $('#passwordInput').val(''); // Clear previous input
+                $('#passwordError').hide(); // Hide previous error
+            };
+
+            $('#passwordInput').on('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault(); // Prevent default form submission
+                    $('#passwordModalConfirm').click();
+                }
+            });
+
+            $('#passwordModalConfirm').on('click', function() {
+                const password = $('#passwordInput').val();
+                if (password.toLowerCase() === 'dt') {
+                    $('#passwordModal').modal('hide');
+                    if (currentForm) {
+                        // For Edit form submission
+                        currentForm.submit();
+                    } else {
+                        // For Add/Delete actions (direct URL navigation)
+                        window.location.href = currentActionUrl;
+                    }
+                } else {
+                    $('#passwordError').text('Incorrect password. Please try again.').show();
+                }
+            });
         });
     </script>
+
+    <!-- Password Modal -->
+    <div class="modal fade" id="passwordModal" tabindex="-1" role="dialog" aria-labelledby="passwordModalLabel" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="passwordModalLabel">Enter Password</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="passwordInput">Password:</label>
+                        <input type="password" class="form-control" id="passwordInput">
+                        <small id="passwordError" class="form-text text-danger" style="display: none;"></small>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="passwordModalConfirm">Confirm</button>
+                </div>
+            </div>
+        </div>
+    </div>
 </body>
 </html>
