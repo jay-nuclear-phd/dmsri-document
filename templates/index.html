@@ -27,61 +27,85 @@
     </div>
 
     <h2 class="mt-5">Documents</h2>
-    <a href="/add" class="btn btn-primary mb-3">Add Document</a>
-    <a href="{{ url_for('download_table', **request.args) }}" class="btn btn-info mb-3">Download Table</a>
-    <a href="/download_proceedings" class="btn btn-success mb-3">Download Proceedings</a>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div class="d-flex align-items-center">
+            
+            <button type="button" class="btn btn-outline-primary filter-button {% if selected_doc_type == 'journal_conference' %}active{% endif %}" id="journal_conference_btn" data-doc-type="journal_conference" onclick="setDocTypeFilter('journal_conference')">Journal/Conference</button>
+            <button type="button" class="btn btn-outline-primary filter-button ml-2 {% if selected_doc_type == 'presentation' %}active{% endif %}" id="presentation_btn" data-doc-type="presentation" onclick="setDocTypeFilter('presentation')">Presentation</button>
+            <a href="{{ url_for('download_table', **request.args) }}" class="btn btn-info ml-3 mr-2">Download Table</a>
+            <a href="/download_proceedings" class="btn btn-success">Download Proceedings</a>
+            <a href="/download_papers" class="btn btn-success ml-2">Download Papers</a>
+            <span class="ml-3 mr-2">Font:</span>
+            <button type="button" class="btn btn-sm btn-secondary" id="font-decrease">-</button>
+            <button type="button" class="btn btn-sm btn-secondary ml-1" id="font-increase">+</button>
+        </div>
+        <a href="#" class="btn btn-add-document" onclick="promptForPassword('/add'); return false;">Add Document</a>
+    </div>
+
     <form class="mb-4">
+        <input type="hidden" name="doc_type_filter" id="doc_type_filter_hidden" value="{{ request.args.get('doc_type_filter', 'journal_conference') }}">
         <div class="form-row">
-            <div class="form-group col-md-4">
+            <div class="form-group search-input-group">
                 <input type="text" name="query" class="form-control" placeholder="Search by Title/Keyword(s)" value="{{ request.args.get('query', '') }}">
             </div>
-            <div class="form-group col-md-2">
-                <input type="text" name="year" class="form-control" placeholder="Year (e.g., 2023)" value="{{ request.args.get('year', '') }}">
-            </div>
-            <div class="form-group col-md-2">
-                <select name="type" class="form-control">
-                    <option value="">All Types</option>
-                    <option value="presentation" {% if request.args.get('type') == 'presentation' %}selected{% endif %}>Presentation</option>
-                    <option value="journal paper" {% if request.args.get('type') == 'journal paper' %}selected{% endif %}>Journal Paper</option>
-                    <option value="conference proceeding" {% if request.args.get('type') == 'conference proceeding' %}selected{% endif %}>Conference Proceeding</option>
+            <div class="form-group dropdown-group">
+                <select name="year" class="form-control" onchange="this.form.submit()">
+                    <option value="">All Years</option>
+                    {% for year in years %}
+                        <option value="{{ year }}" {% if request.args.get('year') == year %}selected{% endif %}>{{ year }}</option>
+                    {% endfor %}
                 </select>
             </div>
-            <div class="form-group col-md-2">
-                <select name="status" class="form-control">
-                    <option value="">All Statuses</option>
+            <div class="form-group dropdown-group">
+                <select name="venue" class="form-control" onchange="this.form.submit()">
+                    <option value="">All Venues</option>
+                    {% for venue in venues %}
+                        <option value="{{ venue }}" {% if request.args.get('venue') == venue %}selected{% endif %}>{{ venue }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group dropdown-group">
+                <select name="author" class="form-control" onchange="this.form.submit()">
+                    <option value="">All Authors</option>
+                    {% for author in authors %}
+                        <option value="{{ author }}" {% if request.args.get('author') == author %}selected{% endif %}>{{ author }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group dropdown-group">
+                <select name="status" class="form-control" onchange="this.form.submit()">
+                    <option value="">All Status</option>
                     {% for status in statuses %}
                         <option value="{{ status }}" {% if request.args.get('status') == status %}selected{% endif %}>{{ status }}</option>
                     {% endfor %}
                 </select>
             </div>
-        </div>
-        <div class="form-row mt-2">
-            <div class="form-group col-md-5">
-                <input type="text" name="venue" class="form-control" placeholder="Search by Venue" value="{{ request.args.get('venue', '') }}">
+            <div class="form-group dropdown-group">
+                <select name="type" class="form-control" onchange="this.form.submit()">
+                    <option value="">All Types</option>
+                    {% for type in types %}
+                        <option value="{{ type }}" {% if request.args.get('type') == type %}selected{% endif %}>{{ type }}</option>
+                    {% endfor %}
+                </select>
             </div>
-            <div class="form-group col-md-5">
-                <input type="text" name="author" class="form-control" placeholder="Search by Author(s)/Presenter" value="{{ request.args.get('author', '') }}">
-            </div>
-            <div class="form-group col-md-1">
-                <button type="submit" class="btn btn-primary btn-block">Filter</button>
-            </div>
-            <div class="form-group col-md-1">
+            <div class="form-group reset-button-group">
                 <a href="/" class="btn btn-secondary btn-block">Reset</a>
             </div>
         </div>
+        
     </form>
-    <table class="table">
+    <table class="table" id="documents-table">
         <thead>
             <tr>
-                <th><a href="{{ url_for('index', sort_by='title', sort_order='asc' if sort_by != 'title' or sort_order == 'desc' else 'desc', query=request.args.get('query', ''), type=request.args.get('type', ''), year=request.args.get('year', ''), status=request.args.get('status', ''), venue=request.args.get('venue', ''), author=request.args.get('author', '')) }}">Title {% if sort_by == 'title' %}{% if sort_order == 'asc' %}▲{% else %}▼{% endif %}{% endif %}</a></th>
-                <th><a href="{{ url_for('index', sort_by='venue', sort_order='asc' if sort_by != 'venue' or sort_order == 'desc' else 'desc', query=request.args.get('query', ''), type=request.args.get('type', ''), year=request.args.get('year', ''), status=request.args.get('status', ''), venue=request.args.get('venue', ''), author=request.args.get('author', '')) }}">Venue {% if sort_by == 'venue' %}{% if sort_order == 'asc' %}▲{% else %}▼{% endif %}{% endif %}</a></th>
-                <th><a href="{{ url_for('index', sort_by='author', sort_order='asc' if sort_by != 'author' or sort_order == 'desc' else 'desc', query=request.args.get('query', ''), type=request.args.get('type', ''), year=request.args.get('year', ''), status=request.args.get('status', ''), venue=request.args.get('venue', ''), author=request.args.get('author', '')) }}">Author(s)/Presenter {% if sort_by == 'author' %}{% if sort_order == 'asc' %}▲{% else %}▼{% endif %}{% endif %}</a></th>
-                <th><a href="{{ url_for('index', sort_by='keywords', sort_order='asc' if sort_by != 'keywords' or sort_order == 'desc' else 'desc', query=request.args.get('query', ''), type=request.args.get('type', ''), year=request.args.get('year', ''), status=request.args.get('status', ''), venue=request.args.get('venue', ''), author=request.args.get('author', '')) }}">Keyword(s) {% if sort_by == 'keywords' %}{% if sort_order == 'asc' %}▲{% else %}▼{% endif %}{% endif %}</a></th>
-                <th><a href="{{ url_for('index', sort_by='status', sort_order='asc' if sort_by != 'status' or sort_order == 'desc' else 'desc', query=request.args.get('query', ''), type=request.args.get('type', ''), year=request.args.get('year', ''), status=request.args.get('status', ''), venue=request.args.get('venue', ''), author=request.args.get('author', '')) }}">Status {% if sort_by == 'status' %}{% if sort_order == 'asc' %}▲{% else %}▼{% endif %}{% endif %}</a></th>
-                <th><a href="{{ url_for('index', sort_by='date', sort_order='asc' if sort_by != 'date' or sort_order == 'desc' else 'desc', query=request.args.get('query', ''), type=request.args.get('type', ''), year=request.args.get('year', ''), status=request.args.get('status', ''), venue=request.args.get('venue', ''), author=request.args.get('author', '')) }}">Year/Month {% if sort_by == 'date' %}{% if sort_order == 'asc' %}▲{% else %}▼{% endif %}{% endif %}</a></th>
-                <th><a href="{{ url_for('index', sort_by='type', sort_order='asc' if sort_by != 'type' or sort_order == 'desc' else 'desc', query=request.args.get('query', ''), type=request.args.get('type', ''), year=request.args.get('year', ''), status=request.args.get('status', ''), venue=request.args.get('venue', ''), author=request.args.get('author', '')) }}">Type {% if sort_by == 'type' %}{% if sort_order == 'asc' %}▲{% else %}▼{% endif %}{% endif %}</a></th>
-                <th>Downloads</th>
-                <th>Actions</th>
+                <th class="col-title"><a href="{{ url_for('index', sort_by='title', sort_order='asc' if sort_by != 'title' or sort_order == 'desc' else 'desc', query=request.args.get('query', ''), doc_type_filter=request.args.get('doc_type_filter', 'journal_conference'), year=request.args.get('year', ''), status=request.args.get('status', ''), venue=request.args.get('venue', ''), author=request.args.get('author', '')) }}">Title {% if sort_by == 'title' %}{% if sort_order == 'asc' %}▲{% else %}▼{% endif %}{% endif %}</a></th>
+                <th><a href="{{ url_for('index', sort_by='venue', sort_order='asc' if sort_by != 'venue' or sort_order == 'desc' else 'desc', query=request.args.get('query', ''), doc_type_filter=request.args.get('doc_type_filter', 'journal_conference'), year=request.args.get('year', ''), status=request.args.get('status', ''), venue=request.args.get('venue', ''), author=request.args.get('author', '')) }}">Venue {% if sort_by == 'venue' %}{% if sort_order == 'asc' %}▲{% else %}▼{% endif %}{% endif %}</a></th>
+                <th style="width: 15%;"><a href="{{ url_for('index', sort_by='author', sort_order='asc' if sort_by != 'author' or sort_order == 'desc' else 'desc', query=request.args.get('query', ''), doc_type_filter=request.args.get('doc_type_filter', 'journal_conference'), year=request.args.get('year', ''), status=request.args.get('status', ''), venue=request.args.get('venue', ''), author=request.args.get('author', '')) }}">{% if selected_doc_type == 'presentation' %}Presenter{% else %}Author(s){% endif %} {% if sort_by == 'author' %}{% if sort_order == 'asc' %}▲{% else %}▼{% endif %}{% endif %}</a></th>
+                <th><a href="{{ url_for('index', sort_by='keywords', sort_order='asc' if sort_by != 'keywords' or sort_order == 'desc' else 'desc', query=request.args.get('query', ''), doc_type_filter=request.args.get('doc_type_filter', 'journal_conference'), year=request.args.get('year', ''), status=request.args.get('status', ''), venue=request.args.get('venue', ''), author=request.args.get('author', '')) }}">Keyword(s) {% if sort_by == 'keywords' %}{% if sort_order == 'asc' %}▲{% else %}▼{% endif %}{% endif %}</a></th>
+                <th><a href="{{ url_for('index', sort_by='status', sort_order='asc' if sort_by != 'status' or sort_order == 'desc' else 'desc', query=request.args.get('query', ''), doc_type_filter=request.args.get('doc_type_filter', 'journal_conference'), year=request.args.get('year', ''), status=request.args.get('status', ''), venue=request.args.get('venue', ''), author=request.args.get('author', '')) }}">Status {% if sort_by == 'status' %}{% if sort_order == 'asc' %}▲{% else %}▼{% endif %}{% endif %}</a></th>
+                <th><a href="{{ url_for('index', sort_by='date', sort_order='asc' if sort_by != 'date' or sort_order == 'desc' else 'desc', query=request.args.get('query', ''), doc_type_filter=request.args.get('doc_type_filter', 'journal_conference'), year=request.args.get('year', ''), status=request.args.get('status', ''), venue=request.args.get('venue', ''), author=request.args.get('author', '')) }}">Year/Month {% if sort_by == 'date' %}{% if sort_order == 'asc' %}▲{% else %}▼{% endif %}{% endif %}</a></th>
+                <th><a href="{{ url_for('index', sort_by='type', sort_order='asc' if sort_by != 'type' or sort_order == 'desc' else 'desc', query=request.args.get('query', ''), doc_type_filter=request.args.get('doc_type_filter', 'journal_conference'), year=request.args.get('year', ''), status=request.args.get('status', ''), venue=request.args.get('venue', ''), author=request.args.get('author', '')) }}">Type {% if sort_by == 'type' %}{% if sort_order == 'asc' %}▲{% else %}▼{% endif %}{% endif %}</a></th>
+                <th style="width: 120px;">Downloads</th>
+                <th style="width: 120px;">Actions</th>
             </tr>
         </thead>
         <tbody>
@@ -96,18 +120,73 @@
                 <td>{{ doc.type }}</td>
                 <td>
                     {% if doc.filename %}
-                        <a href="/download/{{ doc.filename }}" class="btn btn-sm btn-info">File</a>
+                        <a href="#" class="btn btn-sm btn-info" onclick="promptForPassword('/download/{{ doc.filename }}'); return false;">File</a>
                     {% endif %}
                     {% if doc.bibtex_filename %}
-                        <a href="/download_bibtex/{{ doc.bibtex_filename }}" class="btn btn-sm btn-secondary">BibTeX</a>
+                        <a href="#" class="btn btn-sm btn-secondary" onclick="promptForPassword('/download_bibtex/{{ doc.bibtex_filename }}'); return false;">BibTeX</a>
                     {% endif %}
                 </td>
                 <td>
-                    <a href="/edit/{{ doc.id }}" class="btn btn-sm btn-warning">Edit</a>
-                    <a href="/delete/{{ doc.id }}" class="btn btn-sm btn-danger">Delete</a>
+                    <a href="#" class="btn btn-sm btn-warning" onclick="promptForPassword('/edit/{{ doc.id }}'); return false;">Edit</a>
+                    <a href="#" class="btn btn-sm btn-danger" onclick="promptForPassword('/delete/{{ doc.id }}'); return false;">Delete</a>
                 </td>
             </tr>
             {% endfor %}
         </tbody>
     </table>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Font size adjustment
+            const documentsTable = document.getElementById('documents-table');
+            const fontDecreaseBtn = document.getElementById('font-decrease');
+            const fontIncreaseBtn = document.getElementById('font-increase');
+
+            let currentFontSize = 16; // Default font size in px
+
+            if (documentsTable) {
+                const computedStyle = window.getComputedStyle(documentsTable);
+                currentFontSize = parseFloat(computedStyle.fontSize);
+            }
+
+            function setFontSize(size) {
+                if (documentsTable) {
+                    documentsTable.style.fontSize = size + 'px';
+                    // Also adjust font size for buttons within the table
+                    const actionButtons = documentsTable.querySelectorAll('.btn');
+                    actionButtons.forEach(button => {
+                        button.style.fontSize = (size * 0.8) + 'px'; // Adjust button font size proportionally
+                    });
+                }
+            }
+
+            if (fontDecreaseBtn) {
+                fontDecreaseBtn.addEventListener('click', function() {
+                    currentFontSize = Math.max(10, currentFontSize - 1); // Minimum font size 10px
+                    setFontSize(currentFontSize);
+                });
+            }
+
+            if (fontIncreaseBtn) {
+                fontIncreaseBtn.addEventListener('click', function() {
+                    currentFontSize = Math.min(24, currentFontSize + 1); // Maximum font size 24px
+                    setFontSize(currentFontSize);
+                });
+            }
+
+            // Submit form on Enter key press
+            const form = document.querySelector('form');
+            form.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault(); // Prevent default form submission
+                    form.submit();
+                }
+            });
+        });
+
+        function setDocTypeFilter(docType) {
+            document.getElementById('doc_type_filter_hidden').value = docType;
+            document.querySelector('form').submit();
+        }
+    </script>
 {% endblock %}
