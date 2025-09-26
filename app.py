@@ -94,7 +94,7 @@ def get_unique_years(data):
     return sorted(list(years), reverse=True)
 
 @app.route('/')
-def index():
+def home():
     documents = get_filtered_documents(request.args)
     
     # Get the selected document type
@@ -114,7 +114,7 @@ def index():
     years = get_unique_years(read_data()) # Get all unique years
     types = get_unique_items(dropdown_docs, 'type') # Get types based on selected doc_type_filter
 
-    return render_template('index.html', documents=documents, venues=venues, statuses=statuses, authors=authors, years=years, types=types, sort_by=request.args.get('sort_by', 'title'), sort_order=request.args.get('sort_order', 'asc'), selected_doc_type=doc_type_filter)
+    return render_template('home.html', documents=documents, venues=venues, statuses=statuses, authors=authors, years=years, types=types, sort_by=request.args.get('sort_by', 'title'), sort_order=request.args.get('sort_order', 'asc'), selected_doc_type=doc_type_filter)
 
 @app.route('/download_table')
 def download_table():
@@ -177,7 +177,7 @@ def add():
         }
         documents.append(new_doc)
         write_data(documents)
-        return redirect(url_for('index'))
+        return redirect(url_for('home'))
     
     authors = get_split_items(documents, 'author')
     venues = get_unique_items(documents, 'venue')
@@ -224,7 +224,7 @@ def edit(doc_id):
             doc['bibtex_filename'] = bibtex_filename
 
         write_data(documents)
-        return redirect(url_for('index'))
+        return redirect(url_for('home'))
 
     authors = get_split_items(documents, 'author')
     venues = get_unique_items(documents, 'venue')
@@ -251,7 +251,7 @@ def delete(doc_id):
 
     documents = [doc for doc in documents if doc['id'] != doc_id]
     write_data(documents)
-    return redirect(url_for('index'))
+    return redirect(url_for('home'))
 
 @app.route('/download/<path:filename>')
 def download(filename):
